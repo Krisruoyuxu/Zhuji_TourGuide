@@ -1,14 +1,274 @@
-*{box-sizing:border-box}body{margin:0;color:#183f3a;background:#f7f7f1;font:16px/1.75 "Microsoft YaHei","Noto Sans CJK SC",sans-serif}
-header,main,footer{width:min(1120px,92%);margin:auto}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header{padding:21px 0;justify-content:space-between}strong,h1,h2,h3{font-family:serif;margin:0;line-height:1.45}strong{font-size:26px}small,.hint,footer{font:13px/1.8 sans-serif;color:#577570}
-button,input,select,textarea{font:inherit;border:none;border-radius:10px;padding:9px 16px;color:inherit;background:#edf2ed;max-width:100%}button{cursor:pointer;font-size:15px}button:hover,.on,#auth{background:#155b50;color:white}nav button{background:none}
-.hero{background:#e0ece3 url(river.svg) right bottom/cover no-repeat;padding:38px 5%;border-radius:22px;margin:6px 0 24px}h1{font-size:clamp(28px,4vw,48px);letter-spacing:3px;margin:8px 0}
-.hero small,b{color:#a64926;font-weight:bold;letter-spacing:2px}
-.hero .row{max-width:565px;background:white;border-radius:14px;padding:6px;margin:16px 0 8px}.hero input{flex:1;background:white;min-width:110px}
-.hero button{background:#b14b27;color:white}.hero .chip{background:transparent;color:#254a42;padding:4px 10px 4px 0;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px;margin:16px 0}
-article,dialog{background:white;padding:24px;border:1px solid #dce5db;border-radius:17px}article{display:flex;flex-direction:column;gap:10px}article .row:last-child{margin-top:auto}
-h2{font-size:27px}h3{font-size:22px}p{margin:4px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}article p{font-size:15px;color:#45605c}.spread{justify-content:space-between}
-a{color:#126356}dialog{width:min(530px,94%);color:inherit}dialog::backdrop{background:#112f2c77}form:not(.row){display:grid;gap:10px}textarea{height:115px}footer{margin:34px auto}#msg:not(:empty){position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#173e37;color:white;padding:10px 23px;border-radius:14px}
-.bar{height:12px;border-radius:8px;background:#e7eee9}.bar i{display:block;height:100%;background:#298275;border-radius:8px}article:nth-child(2) i{background:#bc663b}article:nth-child(3) i{background:#6574a0}
-@media(max-width:720px){nav{order:3;gap:2px}nav button{padding:7px}.hero{background-position:33% 50%}.hero .chip{background:#ffffffbb;padding:3px;margin-right:3px}.hero .row{gap:2px}header{padding:10px 0}}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    color: #183f3a;
+    background: #f7f7f1;
+    font:
+        16px/1.75 "Microsoft YaHei",
+        "Noto Sans CJK SC",
+        sans-serif;
+}
+header,
+main,
+footer {
+    width: min(1120px, 92%);
+    margin: auto;
+}
+header,
+nav,
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+header {
+    padding: 21px 0;
+    justify-content: space-between;
+}
+strong,
+h1,
+h2,
+h3 {
+    font-family: serif;
+    margin: 0;
+    line-height: 1.45;
+}
+strong {
+    font-size: 26px;
+}
+small,
+.hint,
+footer {
+    font: 13px/1.8 sans-serif;
+    color: #577570;
+}
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 16px;
+    color: inherit;
+    background: #edf2ed;
+    max-width: 100%;
+}
+button {
+    cursor: pointer;
+    font-size: 15px;
+}
+button:hover,
+.on {
+    background: #155b50;
+    color: white;
+}
+nav button {
+    background: none;
+}
+.hero {
+    background: #e0ece3 url(river.svg) right bottom/cover no-repeat;
+    padding: 38px 5%;
+    border-radius: 22px;
+    margin: 6px 0 24px;
+}
+h1 {
+    font-size: clamp(28px, 4vw, 48px);
+    letter-spacing: 3px;
+    margin: 8px 0;
+}
+.hero small,
+b {
+    color: #a64926;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+.hero .row {
+    max-width: 565px;
+    background: white;
+    border-radius: 14px;
+    padding: 6px;
+    margin: 16px 0 8px;
+}
+.hero input {
+    flex: 1;
+    background: white;
+    min-width: 110px;
+}
+.hero button {
+    background: #b14b27;
+    color: white;
+}
+.hero .chip {
+    background: transparent;
+    color: #254a42;
+    padding: 4px 10px 4px 0;
+    font-size: 14px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+    gap: 18px;
+    margin: 16px 0;
+}
+article,
+dialog {
+    background: white;
+    padding: 24px;
+    border: 1px solid #dce5db;
+    border-radius: 17px;
+}
+article {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+article .row:last-child {
+    margin-top: auto;
+}
+h2 {
+    font-size: 27px;
+}
+h3 {
+    font-size: 22px;
+}
+p {
+    margin: 4px 0 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+article p {
+    font-size: 15px;
+    color: #45605c;
+}
+.spread {
+    justify-content: space-between;
+}
+a {
+    color: #126356;
+}
+dialog {
+    width: min(530px, 94%);
+    color: inherit;
+}
+dialog::backdrop {
+    background: #112f2c77;
+}
+form:not(.row) {
+    display: grid;
+    gap: 10px;
+}
+textarea {
+    height: 115px;
+}
+footer {
+    margin: 34px auto;
+}
+#msg:not(:empty) {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #173e37;
+    color: white;
+    padding: 10px 23px;
+    border-radius: 14px;
+}
+.bar {
+    height: 12px;
+    border-radius: 8px;
+    background: #e7eee9;
+}
+.bar i {
+    display: block;
+    height: 100%;
+    background: #298275;
+    border-radius: 8px;
+}
+article:nth-child(2) i {
+    background: #bc663b;
+}
+article:nth-child(3) i {
+    background: #6574a0;
+}
+@media (max-width: 720px) {
+    nav {
+        order: 3;
+        gap: 2px;
+    }
+    nav button {
+        padding: 7px;
+    }
+    .hero {
+        background-position: 33% 50%;
+    }
+    .hero .chip {
+        background: #ffffffbb;
+        padding: 3px;
+        margin-right: 3px;
+    }
+    .hero .row {
+        gap: 2px;
+    }
+    header {
+        padding: 10px 0;
+    }
+}
+
+dialog:has(#signin) {
+    width: min(430px, 94%);
+    padding: 28px;
+    box-shadow: 0 22px 80px #0f352733;
+}
+#signin {
+    gap: 8px;
+}
+#signin input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #cfddd5;
+    background: #f7faf8;
+}
+#signin label {
+    font-weight: 600;
+    font-size: 15px;
+}
+#signin input:focus {
+    outline: 2px solid #247865;
+}
+#auth-error {
+    color: #a73517;
+    font-size: 14px;
+    margin: 0;
+}
+#auth-error:empty {
+    display: none;
+}
+#signin .on {
+    margin-top: 10px;
+}
+#switch-mode {
+    color: #155b50;
+    background: none;
+}
+#switch-mode:hover {
+    text-decoration: underline;
+}
+.account {
+    gap: 6px;
+    max-width: 100%;
+}
+#auth {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+    .account button {
+        padding: 7px 10px;
+    }
+    header strong small {
+        display: none;
+    }
+}

@@ -41,3 +41,40 @@ print(r['engine'],r['answer'])
 assert r['hits'][0]['spot']['id']==1 and r['hits'][0]['score']==8
 assert len(req(g,'GET','history'))==3
 print('PASS')
+
+# 游客不写入问答表，统计总数也应保持不变。
+visitor = requests.Session()
+login(a, "admin", "River@826")
+before = req(a, "GET", "stats")["问答次数"]
+assert req(visitor, "POST", "ask", text="想徒步看瀑布")["hits"][0]["spot"]["id"] == 1
+assert req(a, "GET", "stats")["问答次数"] == before
+req(visitor, "GET", "history", 401)
+req(visitor, "PUT", "saved/1", 401)
+
+# 注册、重名、角色与个人数据隔离。
+from uuid import uuid4
+
+name = "旅行者_" + uuid4().hex[:8]
+password = "TravelTest_123"
+form = dict(name=name, password=password, confirmPassword=password)
+for changes in ({"name": "!"}, {"confirmPassword": "wrong"},
+                {"password": "short", "confirmPassword": "short"},
+                {"password": "中" * 25, "confirmPassword": "中" * 25}):
+    req(visitor, "POST", "register", 400, **{**form, **changes})
+
+req(visitor, "POST", "register", 201, role="ADMIN", **form)
+assert req(visitor, "GET", "me") == {"role": "USER", "name": name}
+req(visitor, "GET", "stats", 403)
+req(visitor, "DELETE", "spots/1", 403)
+req(requests.Session(), "POST", "register", 409, **form)
+assert req(visitor, "GET", "history") == []
+req(visitor, "POST", "ask", text="五泄门票")
+req(visitor, "PUT", "saved/1")
+req(visitor, "POST", "logout")
+req(visitor, "GET", "history", 401)
+login(visitor, name, password)
+assert len(req(visitor, "GET", "history")) == 1
+assert req(visitor, "GET", "saved") == [1]
+assert req(g, "GET", "saved") == []
+assert len(req(g, "GET", "history")) == 3
+print("注册与游客权限测试通过")
