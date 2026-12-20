@@ -1,0 +1,17 @@
+公开源码版首次使用请先按照仓库 README.md 编译并复制 travel.jar，再按下面的步骤操作。
+浣江行 | 诸暨AI+旅游知识推荐系统
+① 解压整个项目到短路径，例如 D:\trip。不要在压缩包内双击。打开有 travel.jar 的目录。
+② 若只有 Python，先装 Java。Windows 终端执行 winget install -e --id EclipseAdoptium.Temurin.21.JDK
+也可从 https://adoptium.net/ 安装 Temurin 21 JDK，勾选添加到 PATH。新开终端 java -version 检查。
+③ 双击 start.bat，等待浏览器打开。若未弹出，手动打开 http://127.0.0.1:8096
+普通账号 guest 密码 Trip@826　管理员 admin 密码 River@826（大小写敏感）。
+④ 正式展示大模型前，先用 Ctrl+C 停止上述服务，安装并启动 https://ollama.com/download/windows
+双击 AI.bat。首次需联网下载 qwen2.5:0.5b。问“想徒步看瀑布”，核对界面模式及引用。
+只有显示“本地模型 RAG”才表示本次采用模型生成。start.bat 默认离线检索摘要。两种方式不要同时运行。
+⑤ 程序仅监听本机。关闭用 Ctrl+C。数据保存在启动目录 data，下次沿用。请勿把个人记录提交到 Git。
+启动失败先看窗口末尾。端口冲突请关闭已有实例，或在本目录运行 java -jar travel.jar --server.port=8097 并访问相应端口。
+源码修改后用 JDK 21、Maven 3.9 在 3-后端代码 下运行 mvn clean package，将 target/travel.jar 复制到上一级覆盖旧包。
+数据库和前端由 pom.xml 从相邻目录打入 JAR，故编译时必须保留三个目录。运行预编译包无需 Maven、Node 或单独的数据库。
+复测可在空闲的 8096 端口运行 java -jar travel.jar "--spring.datasource.url=jdbc:h2:mem:test;DATABASE_TO_LOWER=TRUE"
+另开终端到 5-其它 运行 python -m pip install requests 再运行 python check.py。仅对新建的内存测试库运行，脚本会创建和删除测试数据。
+提交前按实际队号和队名重命名 Doc 下项目目录，补齐封面与评分表，确认 Git 对 JAR 大小及二进制文件的限制。纸质稿 A4 双面长边翻转。

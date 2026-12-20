@@ -1,0 +1,45 @@
+GET spots 200
+GET saved 401
+POST login 401
+POST login 200
+GET stats 403
+DELETE spots/1 403
+PUT saved/2 200
+PUT saved/2 200
+GET saved 200
+DELETE saved/2 200
+GET saved 200
+PUT saved/9999 404
+POST ask 400
+POST ask 200
+POST ask 200
+POST login 200
+GET history 200
+POST spots 400
+POST spots 200
+POST spots 409
+GET spots 200
+PUT spots/101 200
+GET spots 200
+PUT saved/101 200
+DELETE spots/101 200
+GET saved 200
+GET stats 200
+POST logout 200
+GET stats 401
+POST ask 200
+本地模型 RAG 推荐 五泄风景区 [1]，建议游览 4 小时。
+推荐依据：五泄以层层跌落的瀑布为看点。
+GET history 200
+PASS
+本地模型 RAG
+
+推荐 五泄风景区 [1]，建议游览 4 小时。
+推荐依据：五泄以层层跌落的瀑布为看点。
+
+
+
+参考资料
+[1] 五泄风景区 ↗　匹配分 8
+
+五泄以层层跌落的瀑布为看点。可以先在湖边看两岸山色，再沿东源方向找一处观瀑点。想拍慢门水流，可以多留一段停留时间，行程不必排满。
