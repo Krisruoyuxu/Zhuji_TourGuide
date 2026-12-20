@@ -32,6 +32,8 @@ async function api(path, method = "GET", data) {
         if (r.status === 401 && path !== "login" && path !== "me") {
             me = null;
             saved = [];
+            resetChat();
+            loadTrip();
             go("发现");
             login();
         }
@@ -122,6 +124,7 @@ function login(register = false, destination = page) {
             return;
         }
         modal.close();
+        resetChat();
         await refresh();
         await go(destination);
         toast(register ? "注册成功，已自动登录" : "登录成功");
@@ -133,11 +136,14 @@ $("#auth").onclick = async () => {
     await api("logout", "POST");
     me = null;
     saved = [];
+    resetChat();
+    loadTrip();
     go("发现");
 };
 async function refresh() {
     spots = await api("spots");
     saved = me ? await api("saved") : [];
+    loadTrip();
 }
 // 主题组合使用现有地点，删除条目后自动隐藏不完整的组合。
 const collections = [
@@ -179,6 +185,13 @@ function themes() {
         .join("");
 }
 
+// 4×4 图集按初始地点编号映射，管理员新增地点使用通用山水图。
+function art(s) {
+    if (s.id < 1 || s.id > 16) return '<div class="scene fallback"></div>';
+    const i = s.id - 1;
+    return `<div class="scene" style="--x:${((i % 4) * 100) / 3}%;--y:${(Math.floor(i / 4) * 100) / 3}%" role="img" aria-label="${esc(s.title)}主题插画"></div>`;
+}
+
 function card(s, manage = false) {
     const controls = manage
         ? `<button onclick="edit(${s.id})">编辑</button><button onclick="del(${s.id})">删除</button>`
@@ -189,11 +202,12 @@ function card(s, manage = false) {
         .map((tag) => `<span>${esc(tag)}</span>`)
         .join("");
     return `<article class="place" data-kind="${esc(s.category)}">
+        <button class="cover" onclick="details(${s.id})" aria-label="查看${esc(s.title)}攻略">${art(s)}</button>
         <div class="row spread"><b>${esc(s.category)}</b><small>建议 ${s.hours} 小时</small></div>
         <h3>${esc(s.title)}</h3>
         <div class="tags">${tags}</div>
         <p>${esc(s.body.split("。")[0])}</p>
-        <div class="row spread"><button class="detail" onclick="details(${s.id})">看攻略 →</button>${controls}</div>
+        <div class="row spread"><button class="detail" onclick="details(${s.id})">看攻略 →</button>${manage ? "" : planButton(s.id)}${controls}</div>
     </article>`;
 }
 
@@ -203,10 +217,13 @@ function details(id) {
     box(
         esc(spot.title),
         `
+        <div class="poster">${art(spot)}</div>
+        <small>AI 主题插画 · 非实景照片</small><br>
         <b>${esc(spot.category)} · 建议 ${spot.hours} 小时</b>
         <p>${esc(spot.body)}</p>
         <div class="row spread">
             <a href="${esc(spot.link)}" target="_blank" rel="noopener noreferrer">资料来源 ↗</a>
+            ${mapLink(spot)} ${planButton(id)}
             <button class="on" id="similar">找相似去处</button>
         </div>`,
     );
@@ -257,33 +274,38 @@ function picker() {
         .join("");
 }
 async function go(p) {
-    if (!me && !["发现", "智能问答"].includes(p)) return login(false, p);
+    if (!me && !["发现", "智能问答", "行程手册"].includes(p)) return login(false, p);
     page = p;
     $("#register").hidden = !!me;
     const pages = [
         "发现",
         "智能问答",
+        "行程手册",
         "我的收藏",
         "问答记录",
         ...(me?.role === "ADMIN" ? ["知识管理", "数据看板"] : []),
     ];
     $("nav").innerHTML = pages
-        .map((t) => `<button class="${t === p ? "on" : ""}" onclick="go('${t}')">${t}</button>`)
+        .map(
+            (t) =>
+                `<button class="${t === p ? "on" : ""}" onclick="go('${t}')">${t}${t === "行程手册" ? `<span id="trip-count">${trip.ids.length || ""}</span>` : ""}</button>`,
+        )
         .join("");
     $("#auth").textContent = me ? me.name + " · 退出" : "登录";
     main.innerHTML = `<h2>${p}</h2>`;
+    if (p === "行程手册") return planner();
     if (p === "发现") {
         main.innerHTML = `<section class="hero"><small>浙江 · 诸暨　 /　 ZHUJI</small><h1>沿着浣江，慢游诸暨</h1><form class="row" onsubmit="event.preventDefault();ask(this.q.value)"><input name="q" required maxlength="200" placeholder="想带孩子体验珍珠开蚌，去哪儿？"><button>问一问 →</button></form>${chips()}</section>
             <div class="themes" id="themes">${themes()}</div>
             <div class="row spread"><h2>目的地指南</h2><div class="row" id="types"></div>
-                <div class="row">
+                <div class="row filters">
                     <select aria-label="单站游览时长" onchange="hours=Number(this.value);grid()">
                         ${[0, 1, 2, 3].map((n) => `<option value="${n}" ${n === hours ? "selected" : ""}>${n ? "单站 ≤ " + n + " 小时" : "不限时长"}</option>`).join("")}
                     </select>
                     <input aria-label="筛选目的地" placeholder="筛选名称或关键词" value="${esc(word)}" oninput="word=this.value.trim();grid()">
                 </div>
             </div>
-            <small id="count" aria-live="polite"></small>
+            <small id="count" aria-live="polite"></small> <small>　·　AI 主题插画</small>
             <div class="grid" id="cards"></div>`;
         picker();
         grid();
@@ -294,6 +316,11 @@ async function go(p) {
         main.innerHTML += `<section class="hero"><small>旅行助手　/　按资料推荐</small><form class="row" onsubmit="event.preventDefault();ask(this.q.value)"><input name="q" required maxlength="200" placeholder="说说你喜欢的活动"><button>发送 →</button></form>${chips()}</section>
  ${me ? "" : '<p class="hint">游客可直接提问，登录后的新问答会保存到个人记录。</p>'}
  <div id="reply" aria-live="polite"></div>`;
+    if (p === "智能问答") {
+        $("#reply").innerHTML = conversation;
+        saveTrip();
+        if (conversation) $("main input").placeholder = "继续问，例如「第二个怎么玩？」";
+    }
     if (p === "我的收藏" || p === "知识管理") {
         let m = p === "知识管理",
             list = spots.filter((s) => m || saved.includes(s.id));
@@ -337,28 +364,71 @@ function chips() {
         .map((t) => `<button class="chip" onclick="ask('${t}')">${t} ↗</button>`)
         .join("");
 }
+let previous = [];
+let conversation = "";
+let chatVersion = 0;
+
+function resetChat() {
+    chatVersion++;
+    previous = [];
+    conversation = "";
+}
+
+function references(hits) {
+    return hits
+        .map(
+            ({ spot }, index) => `
+        <section class="stop">
+            <div class="thumb">${art(spot)}</div>
+            <div><h3>[${index + 1}] ${esc(spot.title)}</h3>
+                <a href="${esc(spot.link)}" target="_blank" rel="noopener noreferrer">资料来源 ↗</a>
+                <button class="detail" onclick="details(${spot.id})">看攻略</button>
+            </div>
+            ${planButton(spot.id)}
+        </section>`,
+        )
+        .join("");
+}
+
 async function ask(q) {
     if (!q.trim()) return toast("请输入问题");
-
+    if (page !== "智能问答") resetChat();
+    const version = ++chatVersion;
     await go("智能问答");
     const el = $("#reply");
-    $("main input").value = q;
+    const input = $("main input");
+    input.value = q;
     el.textContent = "正在查找资料，请稍候…";
     try {
-        const r = await api("ask", "POST", { text: q });
-        el.innerHTML =
-            `<article><b>${esc(r.engine)}</b><p>${esc(r.answer)}</p></article><br>` +
-            (r.hits.length
-                ? "<h3>参考资料</h3>" +
-                  r.hits
-                      .map(
-                          (h, i) =>
-                              `<div>[${i + 1}] <a href="${esc(h.spot.link)}" target="_blank" rel="noopener noreferrer">${esc(h.spot.title)} ↗</a>　${h.score ? "匹配分 " + h.score : "导览精选"}<p>${esc(h.spot.body)}</p></div>`,
-                      )
-                      .join("")
-                : "");
+        const r = await api("ask", "POST", { text: q, previous });
+        if (version !== chatVersion) return;
+        const last = conversation.split("<!--earlier-->")[0];
+        previous = r.hits.map((h) => h.spot.id);
+        const follow = previous.length
+            ? `<div class="row">
+            <button onclick="ask('第一个怎么玩')">详看第一处</button>
+            ${previous.length > 1 ? `<button onclick="ask('其中哪个最省时')">哪个最省时？</button>` : ""}
+            <button onclick="ask('换一批')">换一批</button>
+        </div>`
+            : "";
+        const live = /天气|气温|会下雨|下雨吗/.test(q)
+            ? '<button onclick="weather()">查诸暨三日天气 ↗</button>'
+            : "";
+        const routeAction = /行程|一日游|半日游|玩一天|玩半天|路线/.test(q)
+            ? `<button class="on" onclick="openPlanner(${/半日|半天/.test(q) ? 4 : 8})">按时间排行程 →</button>`
+            : "";
+        conversation = `<article><small>${esc(q)}</small><b>${esc(r.engine)}</b>
+            <p>${esc(r.answer)}</p>${live}${routeAction}${references(r.hits)}</article>
+            <!--earlier--><div class="row spread">${follow}
+            <button onclick="resetChat();go('智能问答')">新对话</button></div>
+            ${last ? `<details><summary>上一轮问答</summary>${last}</details>` : ""}`;
+        if (page !== "智能问答") return;
+        $("#reply").innerHTML = conversation;
+        saveTrip();
+        if (input.value === q) input.value = "";
+        input.placeholder = "接着问，或输入新问题";
     } catch (e) {
-        el.textContent = e.message;
+        if (version === chatVersion) el.textContent = e.message;
     }
 }
 async function del(id) {

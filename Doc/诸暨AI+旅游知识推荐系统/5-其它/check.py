@@ -91,3 +91,16 @@ for question, expected in [
     for index, hit in enumerate(reply["hits"], 1):
         assert f"[{index}] " + hit["spot"]["title"] in reply["answer"]
     print(question, reply["engine"])
+
+def follow(text, ids):
+    answer = req(requests.Session(), "POST", "ask", text=text, previous=ids)
+    return [hit["spot"]["id"] for hit in answer["hits"]]
+
+assert follow("第二个怎么玩", [2, 1, 3]) == [1]
+assert follow("其中哪个适合孩子", [2, 1, 3]) == [3]
+assert follow("我只有两小时", [2, 1, 3]) == [2, 3]
+assert follow("其中哪个最久", [2, 1, 3]) == [1]
+assert follow("第四个呢", [2, 1, 3]) == []
+assert not set(follow("换一批", [2, 1, 3])) & {2, 1, 3}
+req(requests.Session(), "POST", "ask", 400, text="第一个", previous=[None])
+print("追问测试通过")

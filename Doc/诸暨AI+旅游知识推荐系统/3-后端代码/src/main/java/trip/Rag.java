@@ -64,6 +64,10 @@ public class Rag {
         return score;
     }
 
+    static boolean isLive(String question) {
+        return question.matches(".*(门票|票价|价格|多少钱|开放时间|营业时间|几点|天气|会下雨|下雨吗|气温|实时|闭园|开门|关门|班次).*");
+    }
+
     // ==================== 问答处理 ====================
 
     /** 根据用户问题检索旅游资料，并在配置模型时调用 Ollama。 */
@@ -90,7 +94,7 @@ public class Rag {
 
         // -------------------- 实时信息判断 --------------------
 
-        if (question.matches(".*(门票|票价|价格|多少钱|开放时间|营业时间|几点|天气|实时|闭园|开门|关门|班次).*")) {
+        if (isLive(question)) {
             return new Reply("资料库没有实时票务、开放或天气信息，请核对景区当日公告。", "时效提示", hits);
         }
 

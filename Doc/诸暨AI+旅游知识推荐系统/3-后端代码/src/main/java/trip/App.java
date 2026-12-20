@@ -308,7 +308,7 @@ public class App implements CommandLineRunner {
 
     // ==================== AI 旅游问答 ====================
 
-    record Question(String text) {}
+    record Question(String text, List<Long> previous) {}
 
     /** 游客使用同一套检索和生成逻辑，只有登录用户的提问会进入个人历史。 */
     @PostMapping("/ask")
@@ -318,7 +318,12 @@ public class App implements CommandLineRunner {
 
         HttpSession session = request.getSession(false);
         String username = session == null ? null : (String) session.getAttribute("user");
-        Rag.Reply reply = Rag.reply(text.trim(), spots());
+        List<Long> previous = question.previous();
+        check(
+                previous == null
+                        || (previous.size() <= 5
+                                && previous.stream().allMatch(id -> id != null && id > 0)));
+        Rag.Reply reply = FollowUp.answer(text.trim(), previous, spots());
 
         if (username != null) {
             db.update(
