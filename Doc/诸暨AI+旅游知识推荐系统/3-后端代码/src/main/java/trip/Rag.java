@@ -23,7 +23,21 @@ public class Rag {
     record Hit(Map<String, Object> spot, int score) {}
 
     /** 返回给前端的问答结果。 */
-    record Reply(String answer, String engine, List<Hit> hits) {}
+    record Reply(String answer, String engine, List<Hit> hits, List<WebSearch.Source> sources) {
+        Reply(String answer, String engine, List<Hit> hits) {
+            this(answer, engine, hits, List.of());
+        }
+
+        String historyText() {
+            StringBuilder text = new StringBuilder(answer);
+            int i = 0;
+            for (var source : sources) {
+                String line = "\n[" + (++i) + "] " + source.title() + " " + source.url();
+                if (text.length() + line.length() <= 4000) text.append(line);
+            }
+            return text.toString();
+        }
+    }
 
     // ==================== 知识检索与评分 ====================
 

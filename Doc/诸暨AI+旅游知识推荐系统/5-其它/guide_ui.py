@@ -14,10 +14,30 @@ def check(browser, width):
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     if os.getenv("CAPTURE"):
         page.screenshot(path=f"home{width}.png")
+    assert not page.is_checked("#online")
+    page.fill("input[name=q]", "五泄门票")
+    page.check("#online")
+    assert page.input_value("input[name=q]") == "五泄门票"
+
+    def web_result(route):
+        assert route.request.post_data_json == {"text":"五泄门票", "previous":[], "online":True}
+        route.fulfill(json={"engine":"联网 · GPT-OSS 20B","answer":"模拟结果[1]", "hits":[],
+            "sources":[{"title":"模拟公告", "url":"https://example.org/a","snippet":"<b>摘录</b>"}]})
+
+    page.route("**/api/ask", web_result)
+    page.press("input[name=q]", "Enter")
+    page.wait_for_selector(".web-sources a")
+    assert page.is_checked("#online")
+    assert page.get_attribute(".web-sources a","href") == "https://example.org/a"
+    assert page.locator(".web-sources details b").count() == 0
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.unroute("**/api/ask")
+    page.uncheck("#online")
+    assert page.locator(".web-sources").count() == 0
     page.locator(".chip").last.click()
     page.wait_for_selector("#reply article")
-    page.fill("main input", "第二个怎么玩")
-    page.press("main input", "Enter")
+    page.fill("main input[name=q]", "第二个怎么玩")
+    page.press("main input[name=q]", "Enter")
     page.wait_for_selector("text=上下文筛选")
     assert "五泄" in page.locator("#reply article").first.inner_text()
     page.locator("#reply .add").first.click()
@@ -47,8 +67,8 @@ def check(browser, width):
     page.wait_for_selector("#timeline")
     assert page.locator(".stop").count() == 0
     page.locator("nav button", has_text="智能问答").click()
-    page.fill("main input", "诸暨半日游")
-    page.press("main input", "Enter")
+    page.fill("main input[name=q]", "诸暨半日游")
+    page.press("main input[name=q]", "Enter")
     page.get_by_text("按时间排行程 →").click()
     assert page.locator("aside select").nth(1).input_value() == "4"
     page.get_by_text("生成行程 →").click()

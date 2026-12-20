@@ -308,7 +308,9 @@ public class App implements CommandLineRunner {
 
     // ==================== AI 旅游问答 ====================
 
-    record Question(String text, List<Long> previous) {}
+    private final WebSearch webSearch = new WebSearch();
+
+    record Question(String text, List<Long> previous, boolean online) {}
 
     /** 游客使用同一套检索和生成逻辑，只有登录用户的提问会进入个人历史。 */
     @PostMapping("/ask")
@@ -323,14 +325,18 @@ public class App implements CommandLineRunner {
                 previous == null
                         || (previous.size() <= 5
                                 && previous.stream().allMatch(id -> id != null && id > 0)));
-        Rag.Reply reply = FollowUp.answer(text.trim(), previous, spots());
+        Rag.Reply reply =
+                question.online()
+                        ? webSearch.answer(text.trim())
+                        : FollowUp.answer(text.trim(), previous, spots());
+        if (question.online() && reply.sources().isEmpty()) return reply;
 
         if (username != null) {
             db.update(
                     "insert into inquiry(owner,question,answer,engine) values(?,?,?,?)",
                     username,
                     text,
-                    reply.answer(),
+                    reply.historyText(),
                     reply.engine());
         }
         return reply;

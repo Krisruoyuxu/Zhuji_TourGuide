@@ -134,6 +134,7 @@ $("#register").onclick = () => login(true);
 $("#auth").onclick = async () => {
     if (!me) return login();
     await api("logout", "POST");
+    online = false;
     me = null;
     saved = [];
     resetChat();
@@ -295,7 +296,7 @@ async function go(p) {
     main.innerHTML = `<h2>${p}</h2>`;
     if (p === "行程手册") return planner();
     if (p === "发现") {
-        main.innerHTML = `<section class="hero"><small>浙江 · 诸暨　 /　 ZHUJI</small><h1>沿着浣江，慢游诸暨</h1><form class="row" onsubmit="event.preventDefault();ask(this.q.value)"><input name="q" required maxlength="200" placeholder="想带孩子体验珍珠开蚌，去哪儿？"><button>问一问 →</button></form>${chips()}</section>
+        main.innerHTML = `<section class="hero"><small>浙江 · 诸暨　 /　 ZHUJI</small><h1>沿着浣江，慢游诸暨</h1>${questionForm(true)}</section>
             <div class="themes" id="themes">${themes()}</div>
             <div class="row spread"><h2>目的地指南</h2><div class="row" id="types"></div>
                 <div class="row filters">
@@ -313,13 +314,13 @@ async function go(p) {
     }
 
     if (p === "智能问答")
-        main.innerHTML += `<section class="hero"><small>旅行助手　/　按资料推荐</small><form class="row" onsubmit="event.preventDefault();ask(this.q.value)"><input name="q" required maxlength="200" placeholder="说说你喜欢的活动"><button>发送 →</button></form>${chips()}</section>
+        main.innerHTML += `<section class="hero"><small>旅行助手　/　诸暨问答</small>${questionForm(false)}</section>
  ${me ? "" : '<p class="hint">游客可直接提问，登录后的新问答会保存到个人记录。</p>'}
  <div id="reply" aria-live="polite"></div>`;
     if (p === "智能问答") {
         $("#reply").innerHTML = conversation;
         saveTrip();
-        if (conversation) $("main input").placeholder = "继续问，例如「第二个怎么玩？」";
+        if (conversation && !online) $("main input").placeholder = "继续问，例如「第二个怎么玩？」";
     }
     if (p === "我的收藏" || p === "知识管理") {
         let m = p === "知识管理",
@@ -359,8 +360,56 @@ async function go(p) {
             "</div>";
     }
 }
+let online = false;
+
+function questionForm(home) {
+    return `<form class="row" onsubmit="event.preventDefault();ask(this.q.value)">
+            <input name="q" aria-label="旅行问题" required maxlength="200" placeholder="${home ? "想带孩子体验珍珠开蚌，去哪儿？" : "说说你喜欢的活动"}">
+            <button>${home ? "问一问" : "发送"} →</button>
+        </form>
+        <div class="web-mode">
+            <label><input type="checkbox" id="online" ${online ? "checked" : ""} onchange="setOnline(this.checked)">联网搜索</label>
+            <span id="mode-note" aria-live="polite">${modeNote()}</span>
+        </div>
+        <div id="examples">${chips()}</div>`;
+}
+
+function modeNote() {
+    return online ? "本次问题将发送至 Tavily 和 Groq，请勿填写隐私信息" : "仅使用本地资料";
+}
+
+function setOnline(value) {
+    online = value;
+    $("#mode-note").textContent = modeNote();
+    $("#examples").innerHTML = chips();
+    const input = $('main input[name="q"]');
+    input.placeholder = online ? "例如，五泄风景区近期有闭园公告吗？" : "说说你喜欢的活动";
+    if (page === "智能问答") {
+        resetChat();
+        $("#reply").replaceChildren();
+    }
+}
+
+function webReferences(sources) {
+    if (!sources?.length) return "";
+    return `<section class="web-sources"><h3>网页来源 · ${sources.length}</h3>
+        ${sources
+            .map(
+                (s, i) => `<div>
+            <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">[${i + 1}] ${esc(s.title)} ↗</a>
+            <small>${esc(new URL(s.url).hostname)}</small>
+            <details><summary>网页摘录</summary><p>${esc(s.snippet)}</p></details>
+        </div>`,
+            )
+            .join("")}
+        <small>票价及开放时间以景区最新公告为准。</small></section>`;
+}
+
 function chips() {
-    return ["亲子研学去哪儿", "想徒步看瀑布", "哪里能逛古村", "诸暨最著名的几个景点"]
+    const examples = online
+        ? ["五泄最近有闭园公告吗", "西施故里最新开放时间", "诸暨近期有哪些文旅活动"]
+        : ["亲子研学去哪儿", "想徒步看瀑布", "哪里能逛古村", "诸暨最著名的几个景点"];
+    return examples
         .map((t) => `<button class="chip" onclick="ask('${t}')">${t} ↗</button>`)
         .join("");
 }
@@ -398,9 +447,9 @@ async function ask(q) {
     const el = $("#reply");
     const input = $("main input");
     input.value = q;
-    el.textContent = "正在查找资料，请稍候…";
+    el.textContent = online ? "正在搜索网页并整理来源，请稍候…" : "正在查找资料，请稍候…";
     try {
-        const r = await api("ask", "POST", { text: q, previous });
+        const r = await api("ask", "POST", { text: q, previous: online ? [] : previous, online });
         if (version !== chatVersion) return;
         const last = conversation.split("<!--earlier-->")[0];
         previous = r.hits.map((h) => h.spot.id);
@@ -418,15 +467,15 @@ async function ask(q) {
             ? `<button class="on" onclick="openPlanner(${/半日|半天/.test(q) ? 4 : 8})">按时间排行程 →</button>`
             : "";
         conversation = `<article><small>${esc(q)}</small><b>${esc(r.engine)}</b>
-            <p>${esc(r.answer)}</p>${live}${routeAction}${references(r.hits)}</article>
+            <p>${esc(r.answer)}</p>${webReferences(r.sources)}${live}${routeAction}${references(r.hits)}</article>
             <!--earlier--><div class="row spread">${follow}
             <button onclick="resetChat();go('智能问答')">新对话</button></div>
             ${last ? `<details><summary>上一轮问答</summary>${last}</details>` : ""}`;
         if (page !== "智能问答") return;
         $("#reply").innerHTML = conversation;
         saveTrip();
-        if (input.value === q) input.value = "";
-        input.placeholder = "接着问，或输入新问题";
+        if (input.value === q && (!online || r.sources?.length)) input.value = "";
+        input.placeholder = online ? "输入完整问题，单独搜索网页" : "接着问，或输入新问题";
     } catch (e) {
         if (version === chatVersion) el.textContent = e.message;
     }
