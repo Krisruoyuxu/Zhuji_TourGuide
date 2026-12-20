@@ -8,7 +8,7 @@ def req(s,method,path,status=200,**data):
  assert r.status_code==status,r.text
  return r.json() if r.content and status==200 else None
 def login(s,n,p):return req(s,'POST','login',name=n,password=p)
-assert len(req(g,'GET','spots'))==8
+assert len(req(g,'GET','spots'))==16
 req(g,'GET','saved',401)
 req(g,'POST','login',401,name='guest',password='bad')
 assert login(g,'guest','Trip@826')['role']=='USER'
@@ -78,3 +78,16 @@ assert req(visitor, "GET", "saved") == [1]
 assert req(g, "GET", "saved") == []
 assert len(req(g, "GET", "history")) == 3
 print("注册与游客权限测试通过")
+
+for question, expected in [
+    ("诸暨最著名的几个景点", 3),
+    ("介绍一下诸暨最著名的几个景点", 3),
+    ("介绍一下诸暨", 3),
+    ("第一次来诸暨，推荐两处必去景点", 2),
+    ("诸暨五大景点", 5),
+]:
+    reply = req(requests.Session(), "POST", "ask", text=question)
+    assert len(reply["hits"]) == expected
+    for index, hit in enumerate(reply["hits"], 1):
+        assert f"[{index}] " + hit["spot"]["title"] in reply["answer"]
+    print(question, reply["engine"])

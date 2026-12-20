@@ -272,3 +272,99 @@ dialog:has(#signin) {
         display: none;
     }
 }
+
+.themes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 0 0 32px;
+}
+.theme {
+    display: grid;
+    text-align: left;
+    gap: 4px;
+    border-radius: 16px;
+    padding: 18px 22px;
+    background: linear-gradient(125deg, #e4efe7, #c5ded6);
+    color: #153f38;
+}
+.theme:nth-child(2) {
+    background: linear-gradient(120deg, #f1efd5, #dae4bf);
+}
+.theme:nth-child(3) {
+    background: linear-gradient(120deg, #f7ebdb, #f2cfb6);
+}
+.theme strong {
+    font-size: 21px;
+}
+.theme span {
+    font-size: 14px;
+}
+.theme:hover,
+.theme[aria-pressed="true"] {
+    outline: 2px solid #236456;
+    color: #153f38;
+}
+.tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.tags span {
+    padding: 2px 9px;
+    font-size: 13px;
+    background: #eff4ed;
+    border-radius: 20px;
+}
+.place {
+    border-top: 4px solid #43877a;
+}
+.place[data-kind="人文"] {
+    border-top-color: #c16e44;
+}
+.place[data-kind="体验"] {
+    border-top-color: #c39a46;
+}
+.place h3,
+.tags span {
+    overflow-wrap: anywhere;
+}
+.detail {
+    padding-left: 0;
+    background: none;
+    color: #166650;
+    font-weight: bold;
+}
+.detail:hover {
+    background: none;
+    color: #a64926;
+}
+dialog p {
+    margin: 16px 0;
+}
+@media (max-width: 720px) {
+    .themes {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .theme {
+        grid-template-columns: 1fr auto;
+        padding: 12px 16px;
+        align-items: center;
+    }
+    .theme small {
+        display: none;
+    }
+    .theme strong {
+        font-size: 17px;
+    }
+    .theme span {
+        font-size: 12px;
+    }
+    #types {
+        gap: 3px;
+    }
+    #types button {
+        padding: 7px 11px;
+    }
+}

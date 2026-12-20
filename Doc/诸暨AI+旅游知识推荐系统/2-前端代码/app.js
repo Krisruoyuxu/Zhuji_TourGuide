@@ -139,9 +139,88 @@ async function refresh() {
     spots = await api("spots");
     saved = me ? await api("saved") : [];
 }
-function card(s, manage = false) {
-    return `<article><div class="row spread"><b>${esc(s.category)}</b><small>建议 ${s.hours} 小时</small></div><h3>${esc(s.title)}</h3><small>${esc(s.tags)}</small><p>${esc(s.body)}</p><div class="row spread"><a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer">资料来源 ↗</a>${manage ? `<button onclick="edit(${s.id})">编辑</button><button onclick="del(${s.id})">删除</button>` : `<button onclick="star(${s.id})">${saved.includes(s.id) ? "★ 已收藏" : "☆ 收藏"}</button>`}</div></article>`;
+// 主题组合使用现有地点，删除条目后自动隐藏不完整的组合。
+const collections = [
+    { title: "初见诸暨", subtitle: "越地故事、瀑布与珍珠", ids: [2, 1, 3] },
+    { title: "带孩子去观察", subtitle: "从湿地飞鸟到田间作物", ids: [4, 7] },
+    { title: "逛马剑老街", subtitle: "看街巷，也读一读老牌匾", ids: [6, 12] },
+];
+let collection = null;
+let hours = 0;
+
+function duration(list) {
+    // 十四都村的时长包含村内两处古建。
+    const wholeVillage = list.some((spot) => spot.id === 5);
+    return list.reduce(
+        (sum, spot) => (wholeVillage && [15, 16].includes(spot.id) ? sum : sum + spot.hours),
+        0,
+    );
 }
+
+function chooseCollection(index) {
+    collection = collection === index ? null : index;
+    cat = "全部";
+    word = "";
+    hours = 0;
+    go("发现");
+    $("#themes").scrollIntoView({ block: "start" });
+}
+
+function themes() {
+    return collections
+        .map((item, index) => {
+            if (!item.ids.every((id) => spots.some((spot) => spot.id === id))) return "";
+            return `<button class="theme" aria-pressed="${collection === index}"
+                    onclick="chooseCollection(${index})">
+            <small>0${index + 1}　/　${item.ids.length} 处</small>
+            <strong>${item.title}　${collection === index ? "×" : "↗"}</strong>
+            <span>${item.subtitle}</span></button>`;
+        })
+        .join("");
+}
+
+function card(s, manage = false) {
+    const controls = manage
+        ? `<button onclick="edit(${s.id})">编辑</button><button onclick="del(${s.id})">删除</button>`
+        : `<button onclick="star(${s.id})">${saved.includes(s.id) ? "★ 已收藏" : "☆ 收藏"}</button>`;
+    const tags = s.tags
+        .split(/\s+/)
+        .slice(0, 4)
+        .map((tag) => `<span>${esc(tag)}</span>`)
+        .join("");
+    return `<article class="place" data-kind="${esc(s.category)}">
+        <div class="row spread"><b>${esc(s.category)}</b><small>建议 ${s.hours} 小时</small></div>
+        <h3>${esc(s.title)}</h3>
+        <div class="tags">${tags}</div>
+        <p>${esc(s.body.split("。")[0])}</p>
+        <div class="row spread"><button class="detail" onclick="details(${s.id})">看攻略 →</button>${controls}</div>
+    </article>`;
+}
+
+function details(id) {
+    const spot = spots.find((s) => s.id === id);
+    if (!spot) return;
+    box(
+        esc(spot.title),
+        `
+        <b>${esc(spot.category)} · 建议 ${spot.hours} 小时</b>
+        <p>${esc(spot.body)}</p>
+        <div class="row spread">
+            <a href="${esc(spot.link)}" target="_blank" rel="noopener noreferrer">资料来源 ↗</a>
+            <button class="on" id="similar">找相似去处</button>
+        </div>`,
+    );
+    $("#similar").onclick = () => {
+        modal.close();
+        collection = null;
+        cat = spot.category;
+        word = "";
+        hours = 0;
+        go("发现");
+        $("#types").scrollIntoView();
+    };
+}
+
 async function star(id) {
     if (!me) return login();
     await api("saved/" + id, saved.includes(id) ? "DELETE" : "PUT");
@@ -154,7 +233,20 @@ function grid() {
             (cat === "全部" || s.category === cat) &&
             [s.title, s.tags, s.body].join(" ").includes(word),
     );
-    $("#cards").innerHTML = list.map((s) => card(s)).join("") || "没有匹配结果，请更换关键词。";
+    const theme = collections[collection];
+    const results = list.filter(
+        (spot) => (!hours || spot.hours <= hours) && (!theme || theme.ids.includes(spot.id)),
+    );
+    if (theme) results.sort((a, b) => theme.ids.indexOf(a.id) - theme.ids.indexOf(b.id));
+    $("#count").textContent = theme
+        ? theme.title +
+          " · " +
+          results.length +
+          " 处，游览约 " +
+          duration(results) +
+          " 小时（不含交通，非固定路线）"
+        : "共 " + results.length + " 处";
+    $("#cards").innerHTML = results.map((s) => card(s)).join("") || "没有匹配结果，请更换关键词。";
 }
 function picker() {
     $("#types").innerHTML = ["全部", "山水", "人文", "体验"]
@@ -181,7 +273,18 @@ async function go(p) {
     $("#auth").textContent = me ? me.name + " · 退出" : "登录";
     main.innerHTML = `<h2>${p}</h2>`;
     if (p === "发现") {
-        main.innerHTML = `<section class="hero"><small>浙江 · 诸暨　 /　 ZHUJI</small><h1>沿着浣江，慢游诸暨</h1><form class="row" onsubmit="event.preventDefault();ask(this.q.value)"><input name="q" required maxlength="200" placeholder="想带孩子体验珍珠开蚌，去哪儿？"><button>问一问 →</button></form>${chips()}</section><div class="row spread"><h2>目的地指南</h2><div class="row" id="types"></div><input placeholder="筛选名称或关键词" value="${esc(word)}" oninput="word=this.value.trim();grid()"></div><div class="grid" id="cards"></div>`;
+        main.innerHTML = `<section class="hero"><small>浙江 · 诸暨　 /　 ZHUJI</small><h1>沿着浣江，慢游诸暨</h1><form class="row" onsubmit="event.preventDefault();ask(this.q.value)"><input name="q" required maxlength="200" placeholder="想带孩子体验珍珠开蚌，去哪儿？"><button>问一问 →</button></form>${chips()}</section>
+            <div class="themes" id="themes">${themes()}</div>
+            <div class="row spread"><h2>目的地指南</h2><div class="row" id="types"></div>
+                <div class="row">
+                    <select aria-label="单站游览时长" onchange="hours=Number(this.value);grid()">
+                        ${[0, 1, 2, 3].map((n) => `<option value="${n}" ${n === hours ? "selected" : ""}>${n ? "单站 ≤ " + n + " 小时" : "不限时长"}</option>`).join("")}
+                    </select>
+                    <input aria-label="筛选目的地" placeholder="筛选名称或关键词" value="${esc(word)}" oninput="word=this.value.trim();grid()">
+                </div>
+            </div>
+            <small id="count" aria-live="polite"></small>
+            <div class="grid" id="cards"></div>`;
         picker();
         grid();
         return;
@@ -196,7 +299,7 @@ async function go(p) {
             list = spots.filter((s) => m || saved.includes(s.id));
         main.innerHTML += m
             ? '<button class="on" onclick="edit()">＋ 新增知识</button>'
-            : `<p>已选 ${list.length} 站，建议游览共 ${list.reduce((a, b) => a + b.hours, 0)} 小时（不含交通）。</p>`;
+            : `<p>已选 ${list.length} 站，建议游览共 ${duration(list)} 小时（不含交通，十四都村已含村内两处古建）。</p>`;
         main.innerHTML +=
             '<div class="grid">' +
             (list.map((s) => card(s, m)).join("") || "暂无条目。") +
@@ -230,7 +333,7 @@ async function go(p) {
     }
 }
 function chips() {
-    return ["亲子研学去哪儿", "想徒步看瀑布", "哪里能逛古村"]
+    return ["亲子研学去哪儿", "想徒步看瀑布", "哪里能逛古村", "诸暨最著名的几个景点"]
         .map((t) => `<button class="chip" onclick="ask('${t}')">${t} ↗</button>`)
         .join("");
 }
@@ -250,7 +353,7 @@ async function ask(q) {
                   r.hits
                       .map(
                           (h, i) =>
-                              `<div>[${i + 1}] <a href="${esc(h.spot.link)}" target="_blank" rel="noopener noreferrer">${esc(h.spot.title)} ↗</a>　匹配分 ${h.score}<p>${esc(h.spot.body)}</p></div>`,
+                              `<div>[${i + 1}] <a href="${esc(h.spot.link)}" target="_blank" rel="noopener noreferrer">${esc(h.spot.title)} ↗</a>　${h.score ? "匹配分 " + h.score : "导览精选"}<p>${esc(h.spot.body)}</p></div>`,
                       )
                       .join("")
                 : "");
