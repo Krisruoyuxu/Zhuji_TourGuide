@@ -30,29 +30,29 @@ final class WebSearch {
     private static final HttpClient CLIENT =
             HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build();
     private static final String SEARCH = "https://api.tavily.com/search";
-    private static final String CHAT = "https://api.groq.com/openai/v1/chat/completions";
+    private static final String OLLAMA = "http://127.0.0.1:11434/api/generate";
     private final String searchKey;
-    private final String modelKey;
+    private final String model;
     private final Transport transport;
     private final Semaphore slots = new Semaphore(2);
 
     WebSearch() {
-        this(System.getenv("TAVILY_API_KEY"), System.getenv("GROQ_API_KEY"), WebSearch::post);
+        this(System.getenv("TAVILY_API_KEY"), System.getenv("TRIP_MODEL"), WebSearch::post);
     }
 
-    WebSearch(String searchKey, String modelKey, Transport transport) {
+    WebSearch(String searchKey, String model, Transport transport) {
         this.searchKey = searchKey == null ? "" : searchKey.strip();
-        this.modelKey = modelKey == null ? "" : modelKey.strip();
+        this.model = model == null ? "" : model.strip();
         this.transport = transport;
     }
 
     private static JsonNode post(String url, String key, Map<String, Object> payload)
             throws IOException, InterruptedException {
+        var builder = HttpRequest.newBuilder(URI.create(url));
+        if (SEARCH.equals(url)) builder.header("Authorization", "Bearer " + key);
         var request =
-                HttpRequest.newBuilder(URI.create(url))
-                        .header("Authorization", "Bearer " + key)
-                        .header("Content-Type", "application/json")
-                        .timeout(Duration.ofSeconds(url.equals(SEARCH) ? 15 : 30))
+                builder.header("Content-Type", "application/json")
+                        .timeout(Duration.ofSeconds(url.equals(SEARCH) ? 15 : 60))
                         .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)))
                         .build();
         var response =
@@ -140,21 +140,22 @@ final class WebSearch {
         var payload =
                 Map.<String, Object>of(
                         "model",
-                        "openai/gpt-oss-20b",
+                        model,
+                        "system",
+                        rules,
+                        "prompt",
+                        prompt.toString(),
                         "stream",
                         false,
-                        "reasoning_effort",
-                        "low",
-                        "max_completion_tokens",
-                        1600,
-                        "messages",
-                        List.of(
-                                Map.of("role", "system", "content", rules),
-                                Map.of("role", "user", "content", prompt.toString())));
-        var choice = transport.post(CHAT, modelKey, payload).path("choices").path(0);
-        String answer = choice.path("message").path("content").asText("").strip();
-        if (answer.isEmpty() || "length".equals(choice.path("finish_reason").asText()))
-            throw new IOException();
+                        "options",
+                        Map.of("temperature", 0.1, "num_predict", 600, "num_ctx", 8192));
+        var result = transport.post(OLLAMA, "", payload);
+        String answer = result.path("response").asText("").strip();
+        if (!result.path("done").asBoolean()
+                || answer.isBlank()
+                || "length".equals(result.path("done_reason").asText())) {
+            throw new IOException("本地回答不完整");
+        }
         return clip(answer, 3000);
     }
 
@@ -182,13 +183,16 @@ final class WebSearch {
                                     false));
             var sources = sources(result);
             if (sources.isEmpty()) return unavailable("没有找到可核对的网页，请换个关键词");
-            String message = "未配置 GROQ_API_KEY，以下为网页摘录。";
-            if (!modelKey.isBlank()) {
+            String message = "未启用本地模型，展开下方网页摘录即可查看搜索结果。";
+            if (!model.isBlank()) {
                 try {
                     return new Rag.Reply(
-                            summarize(question, sources), "联网 · GPT-OSS 20B", List.of(), sources);
+                            summarize(question, sources), "联网 · 本地模型", List.of(), sources);
                 } catch (IOException | IllegalArgumentException e) {
-                    message = "Groq " + problem(e) + "，以下为网页摘录。";
+                    message =
+                            e instanceof ServiceError error && error.status == 404
+                                    ? "Ollama 未找到所选模型，请检查 ollama list。下方仍可查看网页摘录。"
+                                    : "本地总结未完成，请检查 Ollama 是否运行。下方仍可查看网页摘录。";
                 }
             }
             return new Rag.Reply(message, "联网 · 仅搜索", List.of(), sources);

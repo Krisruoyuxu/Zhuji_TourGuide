@@ -21,7 +21,7 @@ def check(browser, width):
 
     def web_result(route):
         assert route.request.post_data_json == {"text":"五泄门票", "previous":[], "online":True}
-        route.fulfill(json={"engine":"联网 · GPT-OSS 20B","answer":"模拟结果[1]", "hits":[],
+        route.fulfill(json={"engine":"联网 · 本地模型","answer":"模拟结果[1]", "hits":[],
             "sources":[{"title":"模拟公告", "url":"https://example.org/a","snippet":"<b>摘录</b>"}]})
 
     page.route("**/api/ask", web_result)

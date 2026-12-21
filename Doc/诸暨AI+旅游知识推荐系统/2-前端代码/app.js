@@ -375,7 +375,7 @@ function questionForm(home) {
 }
 
 function modeNote() {
-    return online ? "本次问题将发送至 Tavily 和 Groq，请勿填写隐私信息" : "仅使用本地资料";
+    return online ? "Tavily 搜索 · 本机总结，请勿填写隐私信息" : "仅使用本地资料";
 }
 
 function setOnline(value) {
