@@ -745,3 +745,79 @@ nav button {
         font-size: 14px;
     }
 }
+
+/* 游览地图 */
+.atlas-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+.atlas-tabs, #atlas-list .row {
+    margin: 14px 0;
+    gap: 6px;
+}
+.atlas-tabs button, #atlas-list button {
+    padding: 7px 12px;
+}
+.atlas-tabs [aria-pressed=true], #atlas-list [aria-pressed=true] {
+    color: white;
+    background: #155b50;
+}
+.atlas-canvas {
+    position: relative;
+    height: clamp(440px, 43vw, 540px);
+    background: #e0ebdc url(atlas.svg) center/100% 100% no-repeat;
+    border-radius: 20px;
+    overflow: hidden;
+}
+.atlas-canvas svg {
+    width: 100%;
+    height: 100%;
+    stroke: #bb512b;
+    stroke-width: 3;
+    stroke-dasharray: 7 4;
+}
+.atlas-canvas button {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: #fffef7;
+    border: 1px solid #60877b;
+    padding: 5px 10px;
+    border-radius: 20px;
+    box-shadow: 0 3px 7px #21493e21;
+    white-space: nowrap;
+}
+.atlas-canvas b {
+    position: absolute;
+    left: 50%;
+    top: -17px;
+    transform: translateX(-50%);
+    background: #ac4422;
+    color: white;
+    border-radius: 20px;
+    font: bold 12px/20px sans-serif;
+    min-width: 20px;
+}
+.atlas-canvas button:is(:hover, [aria-pressed=true]) {
+    background: #155b50;
+    color: white;
+    outline: 4px solid #ffffffa8;
+}
+#atlas-detail {
+    background: white;
+    padding: 18px;
+    border-radius: 20px;
+    border: 1px solid #dce6dc;
+}
+#atlas-detail h3 { margin-top: 8px; }
+#atlas-detail p { font-size: 15px; }
+#atlas-detail .row { gap: 8px; }
+@media (max-width: 940px) {
+    .atlas-layout { grid-template-columns: 1fr; gap: 0; }
+    #atlas-detail .poster { float: right; width: 29%; margin-left: 6px; }
+    #atlas-list { margin-top: 22px; }
+}
+@media (max-width: 650px) {
+    .atlas-canvas button { font-size: 12px; padding: 6px 4px; }
+    .atlas-tabs button { font-size: 13px; padding: 7px; }
+}

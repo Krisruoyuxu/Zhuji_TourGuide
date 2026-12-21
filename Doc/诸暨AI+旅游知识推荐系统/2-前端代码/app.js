@@ -275,12 +275,13 @@ function picker() {
         .join("");
 }
 async function go(p) {
-    if (!me && !["发现", "智能问答", "行程手册"].includes(p)) return login(false, p);
+    if (!me && !["发现", "智能问答", "游览地图", "行程手册"].includes(p)) return login(false, p);
     page = p;
     $("#register").hidden = !!me;
     const pages = [
         "发现",
         "智能问答",
+        "游览地图",
         "行程手册",
         "我的收藏",
         "问答记录",
@@ -294,6 +295,7 @@ async function go(p) {
         .join("");
     $("#auth").textContent = me ? me.name + " · 退出" : "登录";
     main.innerHTML = `<h2>${p}</h2>`;
+    if (p === "游览地图") return showAtlas();
     if (p === "行程手册") return planner();
     if (p === "发现") {
         main.innerHTML = `<section class="hero"><small>浙江 · 诸暨　 /　 ZHUJI</small><h1>沿着浣江，慢游诸暨</h1>${questionForm(true)}</section>

@@ -107,9 +107,26 @@ def check(browser, width):
     page.route(url, lambda route: route.fulfill(json=sample))
     page.locator("#weather-bar button").click()
     page.wait_for_selector("#weather-bar strong:has-text('6.7°C')")
+    page.locator("nav button", has_text="游览地图").click()
+    page.locator(".atlas-tabs button", has_text="全部").click()
+    assert page.locator("[data-point]").count() == 16
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    if os.getenv("CAPTURE"):
+        page.screenshot(path=f"map{width}.png")
+    page.click('[data-point="2"]')
+    assert "西施故里" in page.inner_text("#atlas-detail")
+    if page.get_attribute("#atlas-detail [data-plan]", "aria-pressed") == "false":
+        page.click("#atlas-detail [data-plan]")
+    page.locator(".atlas-tabs button", has_text="我的路线").click()
+    assert page.locator(".atlas-canvas line").count() == page.locator(".atlas-canvas button").count() - 1
+    page.click("text=编辑行程")
+    page.locator(".stop").last.get_by_label("上移").click()
+    first = page.locator(".stop h3").first.inner_text()
+    page.click("text=查看路线图")
+    assert first in page.inner_text("#atlas-detail")
     assert not errors, errors
     page.close()
-    print(width, "行程、追问和模拟天气测试通过")
+    print(width, "地图、行程、追问和模拟天气测试通过")
 
 
 if __name__ == "__main__":

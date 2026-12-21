@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" preserveAspectRatio="none">
+ <defs>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#8f9977" opacity=".17"/></pattern>
+  <g id="peak">
+   <path fill="#88b4a2" d="M0 70Q24 67 50 14Q60 -4 71 15T119 70Z"/>
+   <path fill="#558e7f" d="M60 6Q65 4 71 15T119 70H65L52 54L69 50L58 35L66 26Z"/>
+   <path d="M44 26Q61 -13 76 24L63 20L56 27L53 22Z" fill="#fffae9"/>
+  </g>
+  <g id="range"><use href="#peak"/><use href="#peak" transform="translate(68 24) scale(.7)"/><use href="#peak" transform="translate(-32 32) scale(.6)"/></g>
+  <path id="river" d="M371 560Q432 472 526 446T520 335Q401 270 585 220T591 102T598 -30"/>
+ </defs>
+ <rect width="800" height="540" fill="#f5eedb"/>
+ <path fill="#dbe6ce" d="M0 0H515Q317 54 386 144T339 290Q253 332 310 397T264 540H0Z"/>
+ <path fill="#d6e5ce" d="M800 155Q637 218 650 310T535 540H800Z"/>
+ <rect width="800" height="540" fill="url(#grid)"/>
+ <g fill="none"><use href="#river" stroke="#fffdf2" stroke-width="24"/><use href="#river" stroke="#98ccc7" stroke-width="17"/>
+ <path stroke="#98ccc7" stroke-width="6" d="M-5 192Q133 175 200 213T333 219T483 292M538 239Q734 273 825 176"/>
+ </g>
+ <ellipse cx="545" cy="57" rx="66" ry="38" fill="#98ccc7"/>
+ <circle cx="124" cy="70" r="37" fill="#ed915f"/>
+ <use href="#range" x="46" y="41"/><use href="#range" x="180" y="139"/>
+ <use href="#range" x="622" y="281"/><use href="#range" x="354" y="419"/>
+ <use href="#range" x="22" y="430"/>
+ <path fill="#285c55" d="M737 70L750 26L763 70L750 60Z"/>
+ <text x="750" y="94" font-family="serif" font-size="22" text-anchor="middle" fill="#285c55">N</text>
+ <text x="632" y="493" font-family="serif" font-size="25" letter-spacing="6" fill="#527668">诸暨漫游</text>
+</svg>
