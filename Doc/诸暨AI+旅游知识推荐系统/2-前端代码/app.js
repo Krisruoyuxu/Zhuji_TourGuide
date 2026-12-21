@@ -297,6 +297,7 @@ async function go(p) {
     if (p === "行程手册") return planner();
     if (p === "发现") {
         main.innerHTML = `<section class="hero"><small>浙江 · 诸暨　 /　 ZHUJI</small><h1>沿着浣江，慢游诸暨</h1>${questionForm(true)}</section>
+            <section id="weather-bar" aria-label="诸暨城区天气" aria-live="polite"></section>
             <div class="themes" id="themes">${themes()}</div>
             <div class="row spread"><h2>目的地指南</h2><div class="row" id="types"></div>
                 <div class="row filters">
@@ -308,6 +309,7 @@ async function go(p) {
             </div>
             <small id="count" aria-live="polite"></small> <small>　·　AI 主题插画</small>
             <div class="grid" id="cards"></div>`;
+        if ($("#weather-bar")) updateWeather();
         picker();
         grid();
         return;

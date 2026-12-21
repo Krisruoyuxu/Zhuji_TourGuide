@@ -684,3 +684,64 @@ nav button {
 #reply article {
     overflow-wrap: anywhere;
 }
+#weather-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    margin: -8px 0 20px;
+    padding: 12px 20px;
+    border: 1px solid #d0e3de;
+    border-radius: 16px;
+    background: linear-gradient(100deg, #e3f1ed, #fffdf6);
+    font-size: 14px;
+}
+#weather-bar strong,
+#forecast strong {
+    font-size: 17px;
+}
+#weather-bar button,
+#forecast button {
+    padding: 6px 10px;
+    font-size: 14px;
+}
+#weather-bar button:first-child:not(:only-child) {
+    background: #155b50;
+    color: white;
+}
+#forecast {
+    margin: 16px 0;
+}
+.forecast-day {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr auto;
+    gap: 2px 8px;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid #dce5db;
+}
+.forecast-day small {
+    grid-column: 1/-1;
+}
+@media (max-width: 540px) {
+    #weather-bar {
+        padding: 12px;
+        gap: 6px;
+    }
+    #weather-bar span {
+        width: 100%;
+    }
+    #weather-bar small {
+        font-size: 12px;
+    }
+    #weather-bar button {
+        padding: 5px 8px;
+    }
+    .forecast-day {
+        font-size: 14px;
+    }
+    #forecast .forecast-day strong {
+        font-size: 14px;
+    }
+}

@@ -160,35 +160,7 @@ function planner() {
             ${select("gap", "每次转场预留", [15, 30, 45, 60, 90], " 分钟")}
             <button class="on" onclick="buildPlan()">生成行程 →</button>
             <button onclick="weather()">查看三日天气 ↗</button>
-            <small>按需连接 Open-Meteo，使用诸暨城区固定坐标。</small>
+            <small>天气来自 Open-Meteo，使用诸暨城区固定坐标。</small>
         </aside><article id="timeline"></article></div>`;
     renderPlan();
-}
-async function weather() {
-    box(
-        "诸暨 · 三日天气",
-        '<div id="forecast" role="status">查询中…</div><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">天气数据 · Open-Meteo ↗</a>',
-    );
-    const out = $("#forecast");
-    try {
-        const response = await fetch(
-            "https://api.open-meteo.com/v1/forecast?latitude=29.71&longitude=120.24&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FShanghai&forecast_days=3",
-            { signal: AbortSignal.timeout(7000), referrerPolicy: "no-referrer" },
-        );
-        if (!response.ok) throw Error();
-        const { daily } = await response.json();
-        if (daily.time.length !== 3) throw Error();
-        out.innerHTML =
-            daily.time
-                .map((date, i) => {
-                    const low = daily.temperature_2m_min[i],
-                        high = daily.temperature_2m_max[i],
-                        rain = daily.precipitation_probability_max[i];
-                    if (![low, high, rain].every(Number.isFinite)) throw Error();
-                    return `<p><strong>${esc(date.slice(5))}</strong>　${low}–${high} °C　降水概率最高 ${rain}%</p>`;
-                })
-                .join("") + "<small>城区预报仅供参考，山区天气可能不同。</small>";
-    } catch {
-        out.textContent = "天气服务暂不可用，仍可离线安排行程。";
-    }
 }

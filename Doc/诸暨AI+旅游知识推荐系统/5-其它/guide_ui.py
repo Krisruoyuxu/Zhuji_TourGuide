@@ -9,11 +9,27 @@ def check(browser, width):
     page.set_default_timeout(6000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    url = "https://api.open-meteo.com/**"
+    sample = {"current": {"time":"2026-12-21T12:30","temperature_2m":4.4,"weather_code":3,
+                          "apparent_temperature":1,"relative_humidity_2m":55,"wind_speed_10m":7},
+              "daily": {"time":["2026-12-21","2026-12-22","2026-12-23"],"weather_code":[3,1,61],
+                        "temperature_2m_min":[1,2,3],"temperature_2m_max":[8,9,10],
+                        "precipitation_probability_max":[0,80,10]}}
+    page.clock.install()
+    page.route(url, lambda route: route.fulfill(json=sample))
     page.goto("http://127.0.0.1:8096")
     page.wait_for_selector(".cover")
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     if os.getenv("CAPTURE"):
         page.screenshot(path=f"home{width}.png")
+    page.wait_for_selector("#weather-bar strong:has-text('4.4°C')")
+    sample["current"]["temperature_2m"] = 6.7
+    page.clock.fast_forward(901000)
+    page.wait_for_selector("#weather-bar strong:has-text('6.7°C')")
+    page.get_by_text("三日预报 →").click()
+    page.wait_for_selector("#forecast:has-text('湿度 55%')")
+    assert page.locator(".forecast-day").count() == 3
+    page.keyboard.press("Escape")
     assert not page.is_checked("#online")
     page.fill("input[name=q]", "五泄门票")
     page.check("#online")
@@ -77,17 +93,20 @@ def check(browser, width):
     page.wait_for_selector("#register")
     page.locator("nav button", has_text="行程手册").click()
     assert "五泄" in page.inner_text("#timeline")
-    url = "https://api.open-meteo.com/**"
-    sample = {"daily": {"time": ["2026-12-20", "2026-12-21", "2026-12-22"],
-                        "temperature_2m_min": [1, 2, 3], "temperature_2m_max": [8, 9, 10],
-                        "precipitation_probability_max": [0, 80, 10]}}
-    page.route(url, lambda route: route.fulfill(json=sample))
     page.get_by_text("查看三日天气").click()
     page.wait_for_selector("text=降水概率最高 80%", state="visible")
     page.keyboard.press("Escape")
     page.route(url, lambda route: route.abort())
     page.get_by_text("查看三日天气").click()
-    page.wait_for_selector("text=天气服务暂不可用")
+    page.locator("#forecast button").click()
+    page.wait_for_selector("#forecast:has-text('刷新失败')")
+    assert "6.7°C" in page.inner_text("#forecast")
+    page.reload()
+    page.wait_for_selector("#weather-bar:has-text('天气服务暂不可用')")
+    page.unroute(url)
+    page.route(url, lambda route: route.fulfill(json=sample))
+    page.locator("#weather-bar button").click()
+    page.wait_for_selector("#weather-bar strong:has-text('6.7°C')")
     assert not errors, errors
     page.close()
     print(width, "行程、追问和模拟天气测试通过")
