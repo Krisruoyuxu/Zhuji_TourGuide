@@ -276,6 +276,7 @@ function picker() {
 }
 async function go(p) {
     if (!me && !["发现", "智能问答", "游览地图", "行程手册"].includes(p)) return login(false, p);
+    if (page === "游览地图") closeAtlas();
     page = p;
     $("#register").hidden = !!me;
     const pages = [

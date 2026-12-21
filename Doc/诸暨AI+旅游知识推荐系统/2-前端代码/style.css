@@ -766,42 +766,9 @@ nav button {
 .atlas-canvas {
     position: relative;
     height: clamp(440px, 43vw, 540px);
-    background: #e0ebdc url(atlas.svg) center/100% 100% no-repeat;
+    background: #e5ece7; isolation: isolate;
     border-radius: 20px;
     overflow: hidden;
-}
-.atlas-canvas svg {
-    width: 100%;
-    height: 100%;
-    stroke: #bb512b;
-    stroke-width: 3;
-    stroke-dasharray: 7 4;
-}
-.atlas-canvas button {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    background: #fffef7;
-    border: 1px solid #60877b;
-    padding: 5px 10px;
-    border-radius: 20px;
-    box-shadow: 0 3px 7px #21493e21;
-    white-space: nowrap;
-}
-.atlas-canvas b {
-    position: absolute;
-    left: 50%;
-    top: -17px;
-    transform: translateX(-50%);
-    background: #ac4422;
-    color: white;
-    border-radius: 20px;
-    font: bold 12px/20px sans-serif;
-    min-width: 20px;
-}
-.atlas-canvas button:is(:hover, [aria-pressed=true]) {
-    background: #155b50;
-    color: white;
-    outline: 4px solid #ffffffa8;
 }
 #atlas-detail {
     background: white;
@@ -818,6 +785,26 @@ nav button {
     #atlas-list { margin-top: 22px; }
 }
 @media (max-width: 650px) {
-    .atlas-canvas button { font-size: 12px; padding: 6px 4px; }
     .atlas-tabs button { font-size: 13px; padding: 7px; }
 }
+.atlas-canvas .leaflet-control a { color: #164b45; }
+.atlas-canvas .leaflet-control-attribution { font-size: 10px; }
+.atlas-pin {
+    border: 2px solid white;
+    border-radius: 50% 50% 50% 4px;
+    transform: rotate(-45deg);
+    background: #10574e;
+    box-shadow: 0 2px 6px #0b332e55;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: white;
+}
+.atlas-pin span { transform: rotate(45deg); font: bold 14px sans-serif; }
+.atlas-pin.active { background: #bb4924; outline: 4px solid #bf4c2233; }
+.atlas-canvas .leaflet-tooltip { font: bold 13px sans-serif; border-radius: 8px; color: #174840; }
+#roads, #tiles { margin: 10px 0; }
+#roads:empty, #tiles:empty { display: none; }
+#roads button, #tiles button { font-size: 14px; padding: 5px 10px; }
+#atlas-group { gap: 4px; margin: 6px 0; }
+#atlas-group button { font-size: 13px; padding: 4px 6px; }

@@ -107,9 +107,15 @@ def check(browser, width):
     page.route(url, lambda route: route.fulfill(json=sample))
     page.locator("#weather-bar button").click()
     page.wait_for_selector("#weather-bar strong:has-text('6.7°C')")
+    page.route("https://tile.openstreetmap.org/**", lambda r: r.abort())
     page.locator("nav button", has_text="游览地图").click()
+    page.wait_for_selector("#tiles button")
     page.locator(".atlas-tabs button", has_text="全部").click()
-    assert page.locator("[data-point]").count() == 16
+    assert page.locator("[data-point]").count() == 11
+    assert page.locator("#atlas-list button").count() == 16
+    page.locator("#atlas-list button", has_text="十四都村").click()
+    assert page.locator("#atlas-group button").count() == 4
+    page.click("text=全览")
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     if os.getenv("CAPTURE"):
         page.screenshot(path=f"map{width}.png")
@@ -118,7 +124,14 @@ def check(browser, width):
     if page.get_attribute("#atlas-detail [data-plan]", "aria-pressed") == "false":
         page.click("#atlas-detail [data-plan]")
     page.locator(".atlas-tabs button", has_text="我的路线").click()
-    assert page.locator(".atlas-canvas line").count() == page.locator(".atlas-canvas button").count() - 1
+    page.route("https://routing.openstreetmap.de/**", lambda r: r.fulfill(json={
+        "waypoints": [{"distance": 10}, {"distance": 8}],
+        "routes":[{"duration":1500,"distance":24000,"geometry":{
+            "type":"LineString","coordinates":[[120.046,29.707],[120.23,29.699]]}}]}))
+    page.click("text=计算驾车路线")
+    page.wait_for_selector("#roads:has-text('24.0 公里')")
+    page.click('[data-point="1"]')
+    assert "25 分钟" in page.inner_text("#roads")
     page.click("text=编辑行程")
     page.locator(".stop").last.get_by_label("上移").click()
     first = page.locator(".stop h3").first.inner_text()
