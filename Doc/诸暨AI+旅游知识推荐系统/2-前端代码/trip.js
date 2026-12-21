@@ -136,7 +136,7 @@ function renderPlan() {
             .join("")}
         <p>每次转场预留 ${trip.gap} 分钟。请用地图核对车程，另留用餐时间并确认开放安排。</p>
         <div class="row actions"><button class="on" onclick="window.print()">打印 / 存为 PDF</button>
-        <button onclick="go('游览地图')">查看路线图</button><button onclick="go('发现')">继续选点</button></div>`
+        <button onclick="go('游览地图')">查看路线图</button><button onclick="go('游览地图'); openTransit()">查公交</button><button onclick="go('发现')">继续选点</button></div>`
         : `<h3>想怎么逛诸暨？</h3><p>选好偏好和时间，点「生成行程」。也可以从景点卡片或问答结果逐站加入。</p>
           <button onclick="go('发现')">去挑选景点 →</button>`;
 }

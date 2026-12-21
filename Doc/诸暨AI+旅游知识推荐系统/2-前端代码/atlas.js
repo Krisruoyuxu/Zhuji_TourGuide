@@ -26,6 +26,8 @@ const pointOf = s => atlasPoints.get(s.title);
 const latLng = point => point.slice(0, 2);
 
 function closeAtlas() {
+    busStops = [];
+    pickedPin = pickingStop = null;
     roadRequest?.abort();
     atlasMap?.remove();
     atlasMap = pins = road = roadRequest = null;
@@ -39,6 +41,7 @@ function showAtlas() {
             <div class="row"><button onclick="fitAtlas()">全览</button>
             <button class="on" onclick="go('行程手册')">编辑行程 →</button></div>
         </div>
+        <details id="transit"><summary>公交出行　<small>酒店出发 · 添加途经点 · 分段查公交</small></summary><div id="bus-editor"></div></details>
         <div class="row atlas-tabs"></div>
         <div class="atlas-layout">
             <div>
@@ -73,6 +76,7 @@ function showAtlas() {
     tiles.addTo(atlasMap);
     L.control.scale({imperial:false}).addTo(atlasMap);
     pins = L.layerGroup().addTo(atlasMap);
+    setupTransit();
     refreshAtlas();
 }
 
@@ -154,6 +158,7 @@ function refreshAtlas(keepView = false) {
         <div id="atlas-group" class="row">${nearby.length > 1 ? nearby.map(s => `<button class="${s === selected ? "on" : ""}" onclick="selectPoint(${s.id})">${esc(s.title)}</button>`).join("") : ""}</div>
         <h3>${esc(selected.title)}</h3><p>${esc(selected.body)}</p>
         <div class="row">${planButton(selected.id)} ${mapLink(selected)}
+        <button onclick="busDestination(${selected.id})">公交到这里</button>
         <button onclick="details(${selected.id})">详情</button></div>`
         : `<h3>暂时没有景点</h3><p>切换到「全部」，点选景点后按「＋ 行程」添加第一站。</p>`;
     $("#atlas-list").innerHTML = `<h3>${route ? "游览顺序" : "景点清单"} · ${list.length} 处</h3>

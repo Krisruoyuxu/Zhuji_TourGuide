@@ -808,3 +808,43 @@ nav button {
 #roads button, #tiles button { font-size: 14px; padding: 5px 10px; }
 #atlas-group { gap: 4px; margin: 6px 0; }
 #atlas-group button { font-size: 13px; padding: 4px 6px; }
+
+/* 公交路线 */
+#transit {
+    background: white;
+    border: 1px solid #cfdfd6;
+    border-radius: 16px;
+    margin: 16px 0;
+    padding: 14px 18px;
+}
+#transit summary { cursor: pointer; font-weight: 700; }
+#transit summary small { display: inline-block; }
+#transit, #bus-view, #bus-result { scroll-margin: 16px; }
+#bus-editor button, #pick-tip button { font-size: 14px; padding: 7px 12px; }
+.bus-tools { margin: 16px 0; gap: 8px; }
+.bus-stop {
+    display: grid;
+    grid-template-columns: 58px minmax(0,1fr) auto auto;
+    max-width: 720px;
+    align-items: center;
+    gap: 7px;
+    margin: 8px 0;
+}
+.bus-stop input { min-width: 0; padding: 8px 10px; }
+.bus-stop label { font-size: 14px; }
+.bus-leg, #bus-view:not(:empty), #bus-result:not(:empty) {
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid #dbe7de;
+    overflow-wrap: anywhere;
+}
+.bus-leg b { flex: 1 1 240px; }
+#bus-view iframe { border: 0; width: 100%; height: clamp(440px,65vh,680px); margin-top: 12px; }
+#pick-tip { background: #fff1d1; padding: 10px; border-radius: 10px; }
+.atlas-canvas.picking { cursor: crosshair; outline: 3px solid #b94924; }
+@media (max-width: 560px) {
+    #transit { padding: 12px; }
+    #bus-editor button { padding: 7px 8px; }
+    .bus-stop { grid-template-columns: 46px minmax(0,1fr) auto auto; gap: 4px; }
+    .bus-stop label { font-size: 13px; }
+}

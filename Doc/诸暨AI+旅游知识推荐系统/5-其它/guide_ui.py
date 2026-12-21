@@ -137,6 +137,37 @@ def check(browser, width):
     first = page.locator(".stop h3").first.inner_text()
     page.click("text=查看路线图")
     assert first in page.inner_text("#atlas-detail")
+    page.route("https://www.amap.com/**", lambda r: r.fulfill(body="test"))
+    page.click("#transit summary")
+    assert page.input_value("#stop-0") == first
+    page.click("text=＋ 出发地")
+    page.fill("#stop-0", "测试酒店 & 东门")
+    page.click("text=生成分段路线")
+    assert page.locator(".bus-leg").count() == 2
+    assert page.locator(".bus-leg button").count() == 1
+    assert page.locator(".bus-leg a").first.evaluate(
+        "a => new URL(a.href).searchParams.get('origin')") == "测试酒店 & 东门"
+    assert not page.locator("#transit iframe").count()
+    page.click(".bus-leg button")
+    assert not errors, errors
+    page.select_option("#bus-view select", "2")
+    assert "type=bus" in page.get_attribute("#bus-view iframe", "src")
+    assert "policy=2" in page.get_attribute("#bus-view iframe", "src")
+    assert "policy=1" in page.get_attribute("#bus-view a", "href")
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.click("text=＋ 途经点")
+    assert not page.locator("#transit iframe").count()
+    page.click("text=生成分段路线")
+    assert "请填写" in page.inner_text("#bus-result")
+    page.locator(".bus-stop button").first.click()
+    page.locator(".atlas-canvas").click(position={"x":100, "y":120})
+    assert "地图选点" in page.input_value("#stop-0")
+    page.fill("#stop-2", "诸暨站")
+    page.click("text=反转顺序")
+    page.click("text=生成分段路线")
+    assert page.locator(".bus-leg").count() == 3
+    page.click("text=重新导入行程")
+    assert page.locator(".bus-stop").count() == 2
     assert not errors, errors
     page.close()
     print(width, "地图、行程、追问和模拟天气测试通过")
